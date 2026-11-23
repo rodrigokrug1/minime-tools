@@ -90,6 +90,20 @@ export {
   type ResultadoPix,
 } from './pix/index.js';
 export {
+  type Alca,
+  aplicarProporcao,
+  type Dimensoes,
+  LADO_MINIMO,
+  limitar,
+  mover,
+  type NomeDeProporcao,
+  PROPORCOES,
+  proporcaoDe,
+  type Retangulo,
+  recorteInicial,
+  redimensionar,
+} from './recorte/index.js';
+export {
   avaliarForca,
   COMPRIMENTO_MAXIMO,
   COMPRIMENTO_MINIMO,

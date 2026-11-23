@@ -1,0 +1,223 @@
+.recorte-ferramenta {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+/* O input de arquivo some atrás do rótulo, que já é um botão do site. O
+   controle nativo não aceita estilo e destoaria de tudo em volta. */
+.recorte-escolher {
+  position: relative;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.recorte-arquivo {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.recorte-grupo {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+
+.recorte-vazio {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 15rem;
+  padding: 2rem 1rem;
+  border: 2px dashed var(--borda);
+  border-radius: var(--radius-campo);
+  background-color: var(--superficie-alta);
+  text-align: center;
+}
+
+.recorte-convite {
+  margin: 0;
+}
+
+.recorte-promessa {
+  margin: 0;
+  color: var(--texto-fraco);
+  font-size: 0.8125rem;
+}
+
+/* O palco é a referência de posição de tudo: a caixa e as alças ficam em
+   porcentagem dele, então o recorte acompanha qualquer largura de tela sem
+   recalcular nada em JavaScript. */
+/* `fit-content` não é detalhe de estilo: a caixa de recorte é posicionada em
+   porcentagem do palco, então o palco precisa ter exatamente o tamanho da
+   imagem. Como bloco, ele ocupava a coluna inteira e a seleção aparecia
+   deslocada em relação ao que se vê. */
+.recorte-palco {
+  position: relative;
+  width: fit-content;
+  max-width: 100%;
+  margin-inline: auto;
+  line-height: 0;
+  touch-action: none;
+  user-select: none;
+}
+
+.recorte-imagem {
+  display: block;
+  max-width: 100%;
+  max-height: 60vh;
+  width: auto;
+  height: auto;
+}
+
+/* A caixa não tem fundo: ela é um buraco na sombra. O `box-shadow` gigante
+   escurece tudo em volta sem precisar de quatro divs de máscara. */
+.recorte-caixa {
+  position: absolute;
+  box-sizing: border-box;
+  border: 1px solid var(--superficie);
+  outline: 1px solid var(--texto);
+  cursor: move;
+}
+
+/* Preto puro, não um token do tema: o véu apaga o que está fora da seleção, e
+   `--color-papel` é claro nos dois temas — no escuro ele clareava a imagem em
+   vez de escurecê-la. */
+.recorte-veu span {
+  position: absolute;
+  background-color: rgb(0 0 0 / 0.55);
+  pointer-events: none;
+}
+
+.recorte-ativa {
+  outline-color: var(--acento);
+}
+
+/* Terços: a linha-guia clássica de enquadramento, desenhada com gradiente para
+   não custar elemento nenhum. */
+.recorte-caixa::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0.45;
+  pointer-events: none;
+  background-image:
+    linear-gradient(
+      to right,
+      transparent 33.33%,
+      var(--superficie) 33.33% calc(33.33% + 1px),
+      transparent calc(33.33% + 1px),
+      transparent 66.66%,
+      var(--superficie) 66.66% calc(66.66% + 1px),
+      transparent calc(66.66% + 1px)
+    ),
+    linear-gradient(
+      to bottom,
+      transparent 33.33%,
+      var(--superficie) 33.33% calc(33.33% + 1px),
+      transparent calc(33.33% + 1px),
+      transparent 66.66%,
+      var(--superficie) 66.66% calc(66.66% + 1px),
+      transparent calc(66.66% + 1px)
+    );
+}
+
+.recorte-alca {
+  position: absolute;
+  width: 0.875rem;
+  height: 0.875rem;
+  border: 1px solid var(--texto);
+  border-radius: 2px;
+  background-color: var(--superficie);
+}
+
+/* Área de toque maior que o quadradinho visível: no celular, alça de 14px é
+   impossível de pegar. */
+.recorte-alca::after {
+  content: "";
+  position: absolute;
+  inset: -0.5rem;
+}
+
+.recorte-alca-nw {
+  top: -0.4375rem;
+  left: -0.4375rem;
+  cursor: nwse-resize;
+}
+
+.recorte-alca-n {
+  top: -0.4375rem;
+  left: 50%;
+  margin-left: -0.4375rem;
+  cursor: ns-resize;
+}
+
+.recorte-alca-ne {
+  top: -0.4375rem;
+  right: -0.4375rem;
+  cursor: nesw-resize;
+}
+
+.recorte-alca-e {
+  top: 50%;
+  right: -0.4375rem;
+  margin-top: -0.4375rem;
+  cursor: ew-resize;
+}
+
+.recorte-alca-se {
+  bottom: -0.4375rem;
+  right: -0.4375rem;
+  cursor: nwse-resize;
+}
+
+.recorte-alca-s {
+  bottom: -0.4375rem;
+  left: 50%;
+  margin-left: -0.4375rem;
+  cursor: ns-resize;
+}
+
+.recorte-alca-sw {
+  bottom: -0.4375rem;
+  left: -0.4375rem;
+  cursor: nesw-resize;
+}
+
+.recorte-alca-w {
+  top: 50%;
+  left: -0.4375rem;
+  margin-top: -0.4375rem;
+  cursor: ew-resize;
+}
+
+.recorte-rodape {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.recorte-medidas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.25rem;
+  margin: 0;
+}
+
+.recorte-medidas dt {
+  color: var(--texto-fraco);
+  font-size: var(--text-rotulo);
+  letter-spacing: var(--text-rotulo--letter-spacing);
+  text-transform: uppercase;
+}
+
+.recorte-medidas dd {
+  margin: 0;
+  font-family: var(--font-mono);
+}

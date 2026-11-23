@@ -1,0 +1,69 @@
+---
+import Recorte from '../../components/islands/Recorte';
+import Cabecalho from '../../components/shell/Cabecalho.astro';
+import TextoSeo from '../../components/shell/TextoSeo.astro';
+import Ferramenta from '../../layouts/Ferramenta.astro';
+import { buscarFerramenta, tituloSeo } from '../../lib/registry';
+
+const meta = buscarFerramenta('recortar-imagem');
+
+if (!meta) throw new Error('Ferramenta "recortar-imagem" ausente do registry.');
+---
+
+<Ferramenta titulo={tituloSeo(meta)} descricao={meta.descricao}>
+  <Cabecalho titulo={meta.nome} descricao={meta.descricao} />
+
+  <Recorte client:load />
+
+  <TextoSeo>
+    <h2>A imagem não sai do seu computador</h2>
+    <p>
+      O recorte acontece no seu navegador, com <code>canvas</code>. A imagem não
+      é enviada para servidor nenhum, não fica guardada em lugar nenhum e não
+      precisa de conta. Isso importa mais do que parece: print de conversa,
+      documento, holerite e foto de família passam por recortador online todo
+      dia, e a maioria deles faz o trabalho no servidor — ou seja, a sua imagem
+      chega inteira à máquina de outra pessoa antes de ser cortada.
+    </p>
+
+    <h2>Como usar</h2>
+    <p>
+      Escolha um arquivo, arraste a imagem para a área pontilhada ou cole com
+      Ctrl+V — captura de tela normalmente chega pelo terceiro caminho. Arraste
+      dentro da caixa para deslocar o recorte e puxe as alças das bordas e dos
+      cantos para mudar o tamanho. As medidas embaixo mostram o recorte em
+      pixels e a proporção dele.
+    </p>
+
+    <h2>Proporções travadas</h2>
+    <p>
+      As opções 1:1, 4:3, 3:2, 16:9 e 9:16 prendem o formato enquanto você
+      arrasta. Servem para foto de perfil, miniatura de vídeo e story sem ter
+      que acertar o número no olho. Em "Livre", cada alça anda sozinha.
+    </p>
+
+    <h2>Qual formato escolher</h2>
+    <p>
+      PNG guarda cada pixel como está e aceita transparência: é o certo para
+      captura de tela, print de texto e imagem com fundo transparente. JPEG
+      comprime perdendo detalhe e não tem transparência — serve para fotografia,
+      onde o arquivo fica bem menor sem diferença visível. WebP costuma gerar o
+      menor arquivo dos três com qualidade parecida, e hoje é lido por todos os
+      navegadores atuais; o cuidado é com programa antigo de desktop, que às
+      vezes ainda não abre.
+    </p>
+    <p>
+      Ao salvar em JPEG, a área transparente vira branca, porque o formato não
+      tem como representar transparência. É melhor isso do que o preto que
+      apareceria sem o preenchimento.
+    </p>
+
+    <h2>O recorte não aumenta a qualidade</h2>
+    <p>
+      Recortar joga pixels fora: a imagem resultante tem o tamanho exato da área
+      selecionada, nunca mais que isso. Se o recorte final ficou pequeno demais
+      para o uso que você precisa, o caminho é partir de uma imagem maior, não
+      ampliar depois — ampliar só espalha os mesmos pixels em mais espaço.
+    </p>
+  </TextoSeo>
+</Ferramenta>

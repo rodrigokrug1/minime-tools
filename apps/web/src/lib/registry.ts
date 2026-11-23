@@ -155,6 +155,17 @@ export const FERRAMENTAS: Ferramenta[] = [
     atualizadoEm: '2026-10-18',
   },
   {
+    slug: 'recortar-imagem',
+    nome: 'Recortar imagem',
+    tituloSeo: 'Recortar imagem online — Image Cropper',
+    descricao: 'Corte uma imagem no seu navegador, sem enviar o arquivo para lugar nenhum.',
+    categoria: 'conversao',
+    palavrasChave: ['recortar', 'cortar', 'crop', 'imagem', 'foto', 'image cropper', 'crop image'],
+    clientSide: true,
+    status: 'ativo',
+    atualizadoEm: '2026-11-23',
+  },
+  {
     slug: 'imagem-de-codigo',
     nome: 'Imagem de código',
     descricao: 'Transforme um trecho de código em imagem para slide, post ou documentação.',
