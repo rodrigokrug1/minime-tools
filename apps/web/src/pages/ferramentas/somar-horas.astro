@@ -1,0 +1,67 @@
+---
+import Cobranca from '../../components/islands/Cobranca';
+import Cabecalho from '../../components/shell/Cabecalho.astro';
+import TextoSeo from '../../components/shell/TextoSeo.astro';
+import Ferramenta from '../../layouts/Ferramenta.astro';
+import { buscarFerramenta, tituloSeo } from '../../lib/registry';
+
+const meta = buscarFerramenta('somar-horas');
+
+if (!meta) throw new Error('Ferramenta "somar-horas" ausente do registry.');
+---
+
+<Ferramenta titulo={tituloSeo(meta)} descricao={meta.descricao}>
+  <Cabecalho titulo={meta.nome} descricao={meta.descricao} />
+
+  <Cobranca client:load />
+
+  <TextoSeo>
+    <h2>Como escrever as durações</h2>
+    <p>
+      Cada linha aceita o formato que vier à cabeça: <code>2h30</code>,
+      <code>2:30</code>, <code>2.30</code>, <code>150min</code> ou
+      <code>2,5</code>. A coluna "lido como" mostra o que a ferramenta entendeu
+      de cada linha — confira ali antes de confiar no total, porque é essa
+      conferência que evita a fatura errada.
+    </p>
+    <p>
+      A vírgula é o que separa os dois mundos: <code>2,5</code> são duas horas e
+      meia, em decimal, enquanto <code>2.30</code> são duas horas e trinta
+      minutos. Em português o ponto não é separador decimal, e ler
+      <code>8.30</code> como 8,3 horas tiraria dezoito minutos de cada
+      lançamento sem ninguém perceber.
+    </p>
+    <p>
+      Número solto segue a regra do relógio: <code>8</code> são oito horas e
+      <code>830</code> são oito e meia. Quando os dois últimos dígitos passam de
+      59, a leitura de minutos não existe e o número inteiro vira horas — por
+      isso <code>176</code> são cento e setenta e seis horas, que é o total de
+      um mês cheio.
+    </p>
+
+    <h2>Horas em decimal</h2>
+    <p>
+      O total aparece nas duas formas porque elas servem a coisas diferentes.
+      <code>11h30</code> é como se conta o tempo; <code>11,50 h</code> é como
+      contrato, nota fiscal e planilha falam. Converter de cabeça é onde o erro
+      entra: trinta minutos viram <code>0,50</code> e não <code>0,30</code>, e
+      quarenta e cinco minutos viram <code>0,75</code>.
+    </p>
+
+    <h2>O arredondamento do valor</h2>
+    <p>
+      A conta é feita em centavos do começo ao fim, com um único arredondamento
+      no final. Fazer em reais com casas decimais, somando linha a linha, rende
+      o clássico centavo de diferença que ninguém consegue explicar para o
+      cliente — e que aparece justamente quando há muitos lançamentos pequenos.
+    </p>
+
+    <h2>Nada sai do seu navegador</h2>
+    <p>
+      As descrições e os valores ficam na sua máquina. Não há envio, não há
+      registro e não há conta para criar. O que você digita aqui — nome de
+      cliente, projeto, quanto cobra por hora — é informação de negócio, e não
+      tem por que passar pelo servidor de ninguém para somar três números.
+    </p>
+  </TextoSeo>
+</Ferramenta>

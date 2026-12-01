@@ -8,6 +8,14 @@ export {
   type ResultadoBase64,
 } from './base64/index.js';
 export {
+  type Cobranca,
+  calcularCobranca,
+  duracaoParaMinutos,
+  type Lancamento,
+  minutosParaDuracao,
+  valorParaCentavos,
+} from './cobranca/index.js';
+export {
   calcularLayout,
   comprimentoDaLinha,
   type Layout,
