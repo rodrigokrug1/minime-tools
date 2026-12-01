@@ -56,5 +56,37 @@ if (!meta) throw new Error('Ferramenta "pix-copia-e-cola" ausente do registry.')
       QR são montados na sua máquina, em JavaScript — o que importa, já que a
       chave costuma ser um CPF ou um telefone.
     </p>
+
+    <h2>Conferir um código antes de pagar</h2>
+    <p>
+      Na aba "Ler código recebido" você cola o copia e cola que alguém mandou e
+      vê o que está escrito dentro dele: o nome de quem vai receber, a cidade, a
+      chave, o valor e a descrição. O aplicativo do banco mostra o recebedor na
+      hora de confirmar, mas quem quer conferir antes — ou guardar registro do
+      que foi combinado — não tinha onde olhar.
+    </p>
+    <p>
+      O nome vem primeiro e em destaque porque é o único campo que responde
+      "para quem vai o dinheiro". Código trocado em conversa é um golpe comum:
+      a mensagem parece a mesma e o recebedor é outro.
+    </p>
+
+    <h2>O que o dígito verificador prova, e o que não prova</h2>
+    <p>
+      O CRC no fim do código só garante integridade: diz que o texto não foi
+      cortado nem alterado depois de gerado. Um código com CRC correto pode ter
+      sido criado por qualquer pessoa, com qualquer chave. Não existe
+      assinatura, não existe autoridade conferindo — então CRC válido não é
+      sinal de que o pagamento é legítimo. O que vale conferir é o nome.
+    </p>
+
+    <h2>Estático ou dinâmico</h2>
+    <p>
+      O código estático carrega os dados dentro de si e pode ser usado quantas
+      vezes quiser. O dinâmico carrega uma URL que o aplicativo consulta na
+      hora, e costuma valer uma vez só — é o que as maquininhas e os sistemas de
+      cobrança geram. A leitura mostra qual é qual, e no dinâmico mostra também
+      o endereço consultado, que é informação que normalmente fica escondida.
+    </p>
   </TextoSeo>
 </Ferramenta>

@@ -46,7 +46,22 @@ function handler(event) {
   const ultimoSegmento = uri.substring(uri.lastIndexOf('/') + 1);
 
   if (ultimoSegmento.indexOf('.') === -1) {
-    request.uri = `${uri}/index.html`;
+    // Rota sem barra no fim: redireciona para a forma com barra em vez de
+    // servir o mesmo conteúdo nos dois endereços. A tag canônica sempre
+    // apontou para a forma com barra, e o Search Console passou a reportar
+    // oito páginas em duplicata — link externo e favorito antigo continuariam
+    // alimentando isso mesmo depois de os links internos serem alinhados.
+    const query = Object.keys(request.querystring)
+      .map((chave) => `${chave}=${request.querystring[chave].value}`)
+      .join('&');
+
+    const destino = query ? `${uri}/?${query}` : `${uri}/`;
+
+    return {
+      statusCode: 301,
+      statusDescription: 'Moved Permanently',
+      headers: { location: { value: destino } },
+    };
   }
 
   return request;

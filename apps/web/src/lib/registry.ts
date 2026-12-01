@@ -48,9 +48,18 @@ export function atualizadoEm(ferramenta: Ferramenta): string {
   return ferramenta.atualizadoEm ?? PUBLICADO_EM;
 }
 
-/** Rota da ferramenta. Centralizado para rail, home, palette e sitemap não divergirem. */
+/**
+ * Rota da ferramenta. Centralizado para rail, home, palette e sitemap não
+ * divergirem.
+ *
+ * Com barra no fim porque é assim que o Astro gera a página (como diretório) e
+ * é o que a tag canônica e o sitemap sempre disseram. Os links internos
+ * apontavam para a forma sem barra, e o Googlebot anda por eles: o Search
+ * Console passou a reportar oito páginas nas duas formas, gastando
+ * rastreamento em duplicata. Alinhar os links à canônica resolve na origem.
+ */
 export function caminhoDa(ferramenta: Ferramenta): string {
-  return `/ferramentas/${ferramenta.slug}`;
+  return `/ferramentas/${ferramenta.slug}/`;
 }
 
 export const ROTULO_CATEGORIA: Record<Categoria, string> = {
@@ -95,11 +104,21 @@ export const FERRAMENTAS: Ferramenta[] = [
   {
     slug: 'pix-copia-e-cola',
     nome: 'PIX copia e cola',
-    descricao: 'Monte um BR Code de PIX com QR a partir da chave e do valor.',
+    tituloSeo: 'PIX copia e cola — gerar e ler o código',
+    descricao: 'Gere um BR Code com QR, ou cole um código recebido e veja quem vai receber.',
     categoria: 'documentos',
-    palavrasChave: ['pix', 'br code', 'qr', 'pagamento', 'copia e cola'],
+    palavrasChave: [
+      'pix',
+      'br code',
+      'qr',
+      'pagamento',
+      'copia e cola',
+      'ler pix',
+      'verificar pix',
+    ],
     clientSide: true,
     status: 'ativo',
+    atualizadoEm: '2026-12-01',
   },
   {
     slug: 'formatador-de-json',

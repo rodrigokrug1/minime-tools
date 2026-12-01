@@ -89,12 +89,18 @@ export {
   type TokenDecodificado,
 } from './jwt/index.js';
 export {
+  type CampoPix,
   conferirCrc,
   crc16,
   type DadosPix,
+  lerPix,
+  MENSAGEM_LEITURA_PIX,
   MENSAGEM_PIX,
+  type MotivoLeituraInvalida,
   type MotivoPixInvalido,
   montarPix,
+  type PixLido,
+  type ResultadoLeituraPix,
   type ResultadoPix,
 } from './pix/index.js';
 export {

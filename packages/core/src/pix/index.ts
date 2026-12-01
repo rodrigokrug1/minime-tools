@@ -132,3 +132,142 @@ export function conferirCrc(codigo: string): boolean {
 
   return corpo.endsWith('6304') && crc16(corpo) === informado;
 }
+
+/* ------------------------------------------------------------------ *
+ * Leitura de um BR Code recebido
+ * ------------------------------------------------------------------ */
+
+export type CampoPix = {
+  id: string;
+  valor: string;
+  /** Preenchido quando o campo é um template que contém outros campos. */
+  filhos: CampoPix[] | null;
+};
+
+export type PixLido = {
+  chave: string | null;
+  nome: string | null;
+  cidade: string | null;
+  /** Valor em reais, ou null quando o código deixa o pagador escolher. */
+  valor: number | null;
+  descricao: string | null;
+  identificador: string | null;
+  /** Falso quando o código é dinâmico — aquele que busca os dados numa URL. */
+  estatico: boolean;
+  /** URL do payload, nos códigos dinâmicos. */
+  url: string | null;
+  crcValido: boolean;
+  crcInformado: string | null;
+  crcCalculado: string | null;
+  campos: CampoPix[];
+};
+
+export type MotivoLeituraInvalida = 'vazio' | 'formato' | 'sem-pix';
+
+export type ResultadoLeituraPix =
+  | { ok: true; dados: PixLido }
+  | { ok: false; motivo: MotivoLeituraInvalida };
+
+export const MENSAGEM_LEITURA_PIX: Record<MotivoLeituraInvalida, string> = {
+  vazio: 'Cole o código copia e cola que você recebeu.',
+  formato: 'Isso não parece um BR Code. Confira se o texto foi copiado inteiro.',
+  'sem-pix': 'O código está bem formado, mas não é um PIX: falta o identificador do Banco Central.',
+};
+
+/**
+ * Templates que contêm outros campos dentro: as contas de recebedor (26 a 51),
+ * os dados adicionais (62), a preferência de idioma (64) e a faixa reservada
+ * ao uso livre (80 a 99).
+ */
+function temFilhos(id: string): boolean {
+  const numero = Number(id);
+
+  return (numero >= 26 && numero <= 51) || numero === 62 || numero === 64 || numero >= 80;
+}
+
+/**
+ * Quebra a cadeia ID-tamanho-valor. Devolve null ao primeiro campo malformado,
+ * em vez de seguir com o que deu para ler: BR Code truncado é comum — o texto
+ * foi copiado pela metade — e adivinhar o resto mostraria um recebedor errado.
+ */
+function destrinchar(texto: string): CampoPix[] | null {
+  const campos: CampoPix[] = [];
+  let posicao = 0;
+
+  while (posicao < texto.length) {
+    if (posicao + 4 > texto.length) return null;
+
+    const id = texto.slice(posicao, posicao + 2);
+    const tamanhoTexto = texto.slice(posicao + 2, posicao + 4);
+
+    if (!/^\d{2}$/.test(id) || !/^\d{2}$/.test(tamanhoTexto)) return null;
+
+    const tamanho = Number(tamanhoTexto);
+    const inicio = posicao + 4;
+    const fim = inicio + tamanho;
+
+    if (fim > texto.length) return null;
+
+    const valor = texto.slice(inicio, fim);
+
+    campos.push({
+      id,
+      valor,
+      filhos: temFilhos(id) ? destrinchar(valor) : null,
+    });
+
+    posicao = fim;
+  }
+
+  return campos;
+}
+
+function acharCampo(campos: CampoPix[], id: string): CampoPix | undefined {
+  return campos.find((campo) => campo.id === id);
+}
+
+export function lerPix(codigo: string): ResultadoLeituraPix {
+  // Só quebras de linha e tabulação: o texto costuma vir quebrado do e-mail ou
+  // do chat. Espaço interno é dado — "MARIA DA SILVA" tem dois — e tirá-lo
+  // desalinha todos os tamanhos declarados daí para a frente.
+  const limpo = codigo.trim().replace(/[\r\n\t]/g, '');
+
+  if (limpo === '') return { ok: false, motivo: 'vazio' };
+
+  const campos = destrinchar(limpo);
+
+  if (!campos || campos.length === 0) return { ok: false, motivo: 'formato' };
+
+  // A conta do recebedor é o template cujo primeiro filho é o identificador do
+  // Banco Central. Não é sempre o 26: o padrão permite 26 a 51, e código
+  // gerado por adquirente costuma usar outro.
+  const conta = campos.find(
+    (campo) => campo.filhos && acharCampo(campo.filhos, '00')?.valor === 'br.gov.bcb.pix',
+  );
+
+  if (!conta?.filhos) return { ok: false, motivo: 'sem-pix' };
+
+  const adicionais = acharCampo(campos, '62')?.filhos ?? [];
+  const valorTexto = acharCampo(campos, '54')?.valor ?? null;
+  const valor = valorTexto === null ? null : Number(valorTexto);
+  const crc = acharCampo(campos, '63')?.valor ?? null;
+
+  return {
+    ok: true,
+    dados: {
+      chave: acharCampo(conta.filhos, '01')?.valor ?? null,
+      nome: acharCampo(campos, '59')?.valor ?? null,
+      cidade: acharCampo(campos, '60')?.valor ?? null,
+      valor: valor !== null && Number.isFinite(valor) ? valor : null,
+      descricao: acharCampo(conta.filhos, '02')?.valor ?? null,
+      identificador: acharCampo(adicionais, '05')?.valor ?? null,
+      // '12' marca o código de uso único, que busca os dados numa URL.
+      estatico: acharCampo(campos, '01')?.valor !== '12',
+      url: acharCampo(conta.filhos, '25')?.valor ?? null,
+      crcValido: conferirCrc(limpo),
+      crcInformado: crc,
+      crcCalculado: limpo.length >= 4 ? crc16(limpo.slice(0, -4)) : null,
+      campos,
+    },
+  };
+}
