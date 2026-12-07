@@ -46,13 +46,13 @@ export function dadosEstruturados(caminho: string, origem: string): object[] {
           '@type': 'ListItem',
           position: indice + 1,
           name: item.nome,
-          url: url(`${caminhoDa(item)}/`),
+          url: url(caminhoDa(item)),
         })),
       },
     ];
   }
 
-  const enderecoDaFerramenta = url(`${caminhoDa(ferramenta)}/`);
+  const enderecoDaFerramenta = url(caminhoDa(ferramenta));
 
   return [
     {

@@ -84,6 +84,37 @@ jobs:
           role-to-assume: ${{ vars.AWS_ROLE_ARN }}
           aws-region: us-east-1
 
+      # Os testes cobrem funções; ninguém olhava o que o build escreve. Uma
+      # barra a mais no gerador do sitemap publicou as 18 rotas como
+      # `/ferramentas/base64//`, passou por lint, typecheck e 300 testes, e só
+      # apareceu dias depois no Search Console, como 404 de rastreamento.
+      - name: Confere as URLs geradas
+        run: |
+          problemas=0
+
+          duplas=$(grep -roE 'minime\.cloud/[^"<[:space:]]*//+[^"<[:space:]]*' apps/web/dist || true)
+          if [ -n "$duplas" ]; then
+            echo "::error::URLs absolutas com barra repetida no build:"
+            echo "$duplas" | sort -u | head -20
+            problemas=1
+          fi
+
+          relativas=$(grep -roE 'href="/[^"]*//+[^"]*"' apps/web/dist || true)
+          if [ -n "$relativas" ]; then
+            echo "::error::Links relativos com barra repetida no build:"
+            echo "$relativas" | sort -u | head -20
+            problemas=1
+          fi
+
+          esperado=$(grep -c '<loc>' apps/web/dist/sitemap.xml)
+          if [ "$esperado" -lt 2 ]; then
+            echo "::error::Sitemap com $esperado URLs — algo quebrou na geração."
+            problemas=1
+          fi
+
+          [ "$problemas" -eq 0 ] && echo "Sitemap e links gerados sem barra repetida ($esperado URLs)."
+          exit "$problemas"
+
       - run: node scripts/publicar.mjs
         env:
           MINIME_BUCKET: ${{ vars.MINIME_BUCKET }}

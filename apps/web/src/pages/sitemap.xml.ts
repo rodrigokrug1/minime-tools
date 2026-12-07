@@ -13,12 +13,13 @@ import { atualizadoEm, caminhoDa, FERRAMENTAS_ATIVAS, PUBLICADO_EM } from '../li
 export const GET: APIRoute = ({ site }) => {
   const base = (site ?? new URL('https://minime.cloud')).origin;
 
-  // A barra final acompanha o canonical gerado pelo Astro: sem isso o buscador
-  // enxergaria duas URLs para a mesma página.
+  // A barra final vem do próprio `caminhoDa`, que é onde ela mora desde que os
+  // links internos foram alinhados à canônica. Acrescentar outra aqui já custou
+  // 18 URLs com barra dupla no sitemap, todas respondendo 404.
   const rotas: Array<{ caminho: string; lastmod: string }> = [
     { caminho: '/', lastmod: PUBLICADO_EM },
     ...FERRAMENTAS_ATIVAS.map((ferramenta) => ({
-      caminho: `${caminhoDa(ferramenta)}/`,
+      caminho: caminhoDa(ferramenta),
       lastmod: atualizadoEm(ferramenta),
     })),
   ];

@@ -34,6 +34,27 @@ function handler(event) {
 
   const uri = request.uri;
 
+  // Barra repetida: redireciona para a forma limpa em vez de procurar uma
+  // chave que não existe no bucket.
+  //
+  // Não é defesa teórica. Um erro no gerador do sitemap publicou as 18 rotas
+  // como `/ferramentas/base64//`, e o buscador passou dias rastreando 404. A
+  // origem foi corrigida, mas essas URLs já estão no índice e vão continuar
+  // sendo tentadas — e qualquer link externo mal montado cairia no mesmo
+  // buraco.
+  if (uri.indexOf('//') !== -1) {
+    const limpo = uri.replace(/\/{2,}/g, '/');
+    const consulta = Object.keys(request.querystring)
+      .map((chave) => `${chave}=${request.querystring[chave].value}`)
+      .join('&');
+
+    return {
+      statusCode: 301,
+      statusDescription: 'Moved Permanently',
+      headers: { location: { value: consulta ? `${limpo}?${consulta}` : limpo } },
+    };
+  }
+
   // Termina em barra: serve o index.html daquele diretório.
   if (uri.slice(-1) === '/') {
     request.uri = `${uri}index.html`;
